@@ -8,48 +8,46 @@
     return;
   }
 
-  var ENDPOINT = 'https://blog-stats.the0n3.top/api/pv';
+  var ENDPOINT = atob('aHR0cHM6Ly9ibG9nLXN0YXRzLnRoZTBuMy50b3AvYXBpL3B2');
   var COOKIE = 'bs_vid';
-  var THIRTY_DAYS = 2592000; // 30 天
+  var THIRTY_DAYS = 2592000;
 
   function getCookie(name) {
     var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
-    return m ? decodeURIComponent(m[1]) : '';
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (e) { return ''; }
   }
-
-  // 读/生成访客 ID（第一方 Cookie，30 天，每次访问滚动刷新）
   var vid = getCookie(COOKIE);
   if (!vid) {
     vid = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   }
   document.cookie = COOKIE + '=' + encodeURIComponent(vid) +
-    '; max-age=' + THIRTY_DAYS + '; path=/; SameSite=Lax';
+    '; max-age=' + THIRTY_DAYS + '; path=/; SameSite=Lax' +
+    (location.protocol === 'https:' ? '; Secure' : '');
 
-  // 取来源的「域名」，完整 referer 不离开浏览器
   var refHost = '';
   if (document.referrer) {
-    try {
-      refHost = new URL(document.referrer).hostname;
-    } catch (e) {
-      refHost = '';
-    }
+    try { refHost = new URL(document.referrer).hostname; } catch (e) { refHost = ''; }
   }
 
-  // 收集数据，统计热门文章
+  var tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { tz = ''; }
+
   var data = {
     vid: vid,
-    path: location.pathname + location.search,
+    path: location.pathname,
     title: document.title,
     refHost: refHost,
-    lang: navigator.language || ''
+    lang: navigator.language || '',
+    tz: tz
   };
 
-  // 上传数据
   var payload = new Blob([JSON.stringify(data)], { type: 'text/plain;charset=UTF-8' });
-
+  var sent = false;
   if (navigator.sendBeacon) {
-    navigator.sendBeacon(ENDPOINT, payload);
-  } else if (window.fetch) {
-    fetch(ENDPOINT, { method: 'POST', body: payload, keepalive: true, mode: 'cors' });
+    try { sent = navigator.sendBeacon(ENDPOINT, payload); } catch (e) { sent = false; }
+  }
+  if (!sent && window.fetch) {
+    fetch(ENDPOINT, { method: 'POST', body: payload, mode: 'cors', keepalive: true });
   }
 })();
