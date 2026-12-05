@@ -336,10 +336,66 @@ main.markdown-body,
     border-left: 1px solid var(--borderColor-muted);
     color: var(--fgColor-muted);
     font-family: var(--font-family-ui);
+
+    /* 滚动条占位与滚动链：所有现代浏览器通用 */
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
 }
 
 .post-toc.is-empty {
     display: none;
+}
+
+/* Firefox 只支持标准属性：thin + 两种颜色，不能做圆角。
+   这里用 supports 排除支持 ::-webkit-scrollbar 的 Chromium/Safari，
+   让它们走下面的 WebKit 伪元素，拿到 8px 圆角 thumb。 */
+@supports (scrollbar-color: auto) and (not selector(::-webkit-scrollbar)) {
+    .post-toc {
+        scrollbar-width: thin;
+        scrollbar-color: var(--borderColor-default) transparent;
+        scrollbar-color: color-mix(in srgb, var(--fgColor-muted) 38%, transparent) transparent;
+    }
+
+    .post-toc:hover {
+        scrollbar-color: var(--borderColor-default) transparent;
+        scrollbar-color: color-mix(in srgb, var(--fgColor-muted) 62%, transparent) transparent;
+    }
+}
+
+/* Chromium / Safari：8px 轨道内做圆角 thumb。
+   8px 里留 2px 透明边框，视觉上约 4px，但可抓取区域仍是 8px。 */
+@supports selector(::-webkit-scrollbar) {
+    .post-toc::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .post-toc::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .post-toc::-webkit-scrollbar-thumb {
+        background-color: var(--borderColor-default);
+        background-color: color-mix(in srgb, var(--fgColor-muted) 34%, transparent);
+        border: 2px solid transparent;
+        border-radius: 999px;
+        background-clip: padding-box;
+    }
+
+    .post-toc:hover::-webkit-scrollbar-thumb {
+        background-color: color-mix(in srgb, var(--fgColor-muted) 58%, transparent);
+    }
+
+    .post-toc::-webkit-scrollbar-thumb:hover {
+        background-color: color-mix(in srgb, var(--fgColor-muted) 78%, transparent);
+    }
+
+    .post-toc::-webkit-scrollbar-button,
+    .post-toc::-webkit-scrollbar-corner {
+        display: none;
+        width: 0;
+        height: 0;
+        background: transparent;
+    }
 }
 
 /* 5. 正文排版：不改 github-markdown.css 源文件，在此覆盖为中文技术博客节奏 */
