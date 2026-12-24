@@ -10,7 +10,8 @@
     'use strict';
 
     // 唯一数据源，顺序即权重。url 须与 posts/*.md 的 frontMatter.permalink 完全一致
-    var FEATURED = [
+  var FEATURED = [
+        { url: '/posts/newenv-rust-gpui-dev-env-manager/', title: 'NewEnv：我用 Rust + GPUI 开发了一款 Windows 本地开发环境管理器'},
         { url: '/pages/mazesec-mao/', title: 'MazeSec 矛计划 - 如何制作一台靶机' },
         { url: '/pages/linux-config-privesc/', title: 'Linux下利用逐行解析配置文件实现权限提升的八种方式' },
         { url: '/posts/windows-admin-to-system/', title: 'Windows从Administrator提升到system权限' },
@@ -20,7 +21,6 @@
         { url: '/posts/comBypassUAC/', title: '赛博斗蛐蛐 - BypassUAC静默提权至管理员权限' },
         { url: '/posts/maze-cat/', title: 'MazeSec cat靶机设计流程' },
         { url: '/pages/maze-111/', title: 'MazeSec 111' },
-        { url: '/posts/maze-hihyh/', title: 'MazeSec HiHYH 靶机设计流程' }
     ];
 
     // 越小越集中在头部，1 为完全均匀
