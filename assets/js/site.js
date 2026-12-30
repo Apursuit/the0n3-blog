@@ -71,6 +71,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         });
+
+        // 给正文 h2 补一个原生锚点：只负责 #id 跳转，不涉及点击复制。
+        // 放在目录构造之后，避免锚点内容影响已生成的目录文本；选择器限定 .post-body，
+        // 与 site.css 的样式作用域保持一致，不影响文章页以外的 h2。
+        article.querySelectorAll('.post-body h2').forEach((heading) => {
+            if (!heading.id) return;
+
+            const anchor = document.createElement('a');
+            anchor.className = 'heading-anchor';
+            anchor.href = `#${heading.id}`;
+            anchor.setAttribute('aria-label', `跳转到「${(heading.textContent || '').trim()}」`);
+            heading.appendChild(anchor);
+        });
     }
 
     const threshold = 360;

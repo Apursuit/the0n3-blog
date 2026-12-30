@@ -471,6 +471,53 @@ main.markdown-body,
     margin-bottom: 0.7rem;
 }
 
+/* 正文 h2 锚点：只作用于文章正文（.post-content .post-body）内的二级标题，
+   避免误伤首页文章列表标题、归档年份等其他同为 h2 的元素 */
+.markdown-body article.post-content .post-body h2 {
+    position: relative;
+}
+
+.markdown-body article.post-content .post-body h2 > .heading-anchor {
+    position: absolute;
+    top: 0;
+    left: -1.25em;
+    display: inline-flex;
+    align-items: center;
+    /* 锚点字号 0.78em，1.77em 约等于 h2 行高 1.38，用于与标题首行垂直居中 */
+    height: 1.77em;
+    font-family: var(--font-family-mono);
+    font-size: 0.78em;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--fgColor-muted);
+    text-decoration: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+/* # 由伪元素绘制，空锚点不污染标题文本、目录和选中复制 */
+.markdown-body article.post-content .post-body h2 > .heading-anchor::before {
+    content: "#";
+}
+
+/* 仅在悬停标题或键盘聚焦锚点时显示 */
+.markdown-body article.post-content .post-body h2:hover > .heading-anchor,
+.markdown-body article.post-content .post-body h2 > .heading-anchor:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.markdown-body article.post-content .post-body h2 > .heading-anchor:hover {
+    color: var(--fgColor-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .markdown-body article.post-content .post-body h2 > .heading-anchor {
+        transition: none;
+    }
+}
+
 /* margin 塌陷取 max，压缩父→子标题间距 */
 .markdown-body h1 + h2 {
     margin-top: 1.4rem;
