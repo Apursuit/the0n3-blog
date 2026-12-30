@@ -6,10 +6,15 @@
 
 /* 1. 设计变量：UI / 阅读 / 等宽字体与全局尺度，改动优先改这里 */
 :root {
-    --font-family-ui: system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
-    --font-family-reading: system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    /* 字体栈：显式拆成西文 / 中文两组，不再用 system-ui 打头，避免 Windows 下混排回退顺序不可控。
+       注意拉丁组末尾不写 sans-serif，否则通用字体会先吞掉中文；UI 与正文当前共用同一组合，后续可各自独立调整。 */
+    --font-family-latin: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial;
+    --font-family-cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+    --font-family-ui: var(--font-family-latin), var(--font-family-cjk);
+    --font-family-reading: var(--font-family-latin), var(--font-family-cjk);
     --font-family-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Cascadia Code", Consolas, monospace;
 
+    /* 字重只用 400 / 700 两档：系统字体缺 500/600/650，统一按 500→400、600/650→700 归并 */
     --font-size-body: 17px;
     --font-size-nav: 16px;
     --font-size-meta: 14px;
@@ -263,7 +268,7 @@ header nav a {
     --nav-link-color: #111827;
     color: var(--nav-link-color);
     text-decoration: none;
-    font-weight: 500;
+    font-weight: 400;
     letter-spacing: 0.01em;
     transition: color 0.15s ease, opacity 0.15s ease;
 }
@@ -295,7 +300,7 @@ header nav a.is-active::after {
 
 header nav a.is-active {
     color: var(--fgColor-accent);
-    font-weight: 600;
+    font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -400,6 +405,10 @@ main.markdown-body,
 
 /* 5. 正文排版：不改 github-markdown.css 源文件，在此覆盖为中文技术博客节奏 */
 .markdown-body {
+    /* 覆盖 github-markdown.css 默认字重变量，与 :root 的两档约定保持一致（500→400、600→700） */
+    --base-text-weight-medium: 400;
+    --base-text-weight-normal: 400;
+    --base-text-weight-semibold: 700;
     font-family: var(--font-family-reading);
     font-size: var(--font-size-body);
     line-height: var(--line-height-body);
@@ -431,7 +440,7 @@ main.markdown-body,
 
 .markdown-body h2 {
     font-size: clamp(1.3rem, 1.1rem + 1.6vw, 1.75rem);
-    font-weight: 650;
+    font-weight: 700;
     line-height: 1.38;
     margin-top: var(--space-heading-mt);
     margin-bottom: var(--space-heading-mb);
@@ -442,7 +451,7 @@ main.markdown-body,
 
 .markdown-body h3 {
     font-size: 1.28em;
-    font-weight: 650;
+    font-weight: 700;
     line-height: 1.44;
     margin-top: 1.7rem;
     margin-bottom: 0.9rem;
@@ -450,7 +459,7 @@ main.markdown-body,
 
 .markdown-body h4 {
     font-size: 1.1em;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.44;
     margin-top: 1.4rem;
     margin-bottom: 0.8rem;
@@ -758,7 +767,7 @@ html[data-theme="dark"] .markdown-body .post-list--feed > .post-item {
     border-bottom: none;
     color: #111827;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.45;
 }
 
@@ -887,13 +896,13 @@ html[data-theme="dark"] .markdown-body .tax-index__item a {
 /* 前两档同时提亮，形成「字号 + 明度」双编码；后两档只靠字号区分 */
 .markdown-body .tag-cloud__item--xl {
     font-size: 1.5em;
-    font-weight: 500;
+    font-weight: 400;
     color: var(--fgColor-default);
 }
 
 .markdown-body .tag-cloud__item--l {
     font-size: 1.3em;
-    font-weight: 500;
+    font-weight: 400;
     color: var(--fgColor-default);
 }
 
@@ -955,7 +964,7 @@ html[data-theme="dark"] .markdown-body .tax-index__item a {
 .pagination-link.is-current {
     border-bottom-color: var(--borderColor-muted, #d1d9e0b3);
     color: var(--fgColor-default);
-    font-weight: 500;
+    font-weight: 400;
 }
 
 .pagination-link.is-disabled {
@@ -1016,7 +1025,7 @@ html[data-theme="dark"] .markdown-body .tax-index__item a {
     color: var(--fgColor-default);
     border-radius: 999px;
     font: inherit;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1;
     cursor: pointer;
     padding: 0;
@@ -1154,7 +1163,7 @@ html[data-theme="dark"] .markdown-body h6 {
     color: var(--fgColor-default);
     font-family: var(--font-family-ui);
     font-size: 0.98em;
-    font-weight: 650;
+    font-weight: 700;
     line-height: 1.35;
     text-overflow: ellipsis;
     white-space: nowrap;

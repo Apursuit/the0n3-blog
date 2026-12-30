@@ -9,7 +9,7 @@
 /* 作用域到 .post-recommend，压过 github-markdown.css 的 .markdown-body a */
 .post-recommend .post-recommend__link {
     font-size: 1.05rem;
-    font-weight: 600;
+    font-weight: 700; /* 字重跟全站两档约定（600/650→700） */
     color: var(--fgColor-accent, #0969da);
     text-decoration: none;
     word-break: break-word;

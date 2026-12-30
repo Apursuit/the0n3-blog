@@ -4,6 +4,7 @@
    1. 导航栏只保留搜索入口按钮
    2. 真实搜索交互在全局命令面板中完成
    3. 第一版暂不展示文章摘要，重点做好层级和键盘体验
+   4. 字重与全站一致：仅使用 400 / 700 两档（500→400、600/650→700）
    ============================================ */
 
 body.search-open {
@@ -34,7 +35,7 @@ body.search-open {
 }
 
 .search-trigger__label {
-    font-weight: 500;
+    font-weight: 400;
 }
 
 .search-trigger__hint {
@@ -111,7 +112,7 @@ body.search-open {
 .search-modal__title {
     color: var(--fgColor-default, #1f2328);
     font-size: 20px;
-    font-weight: 650;
+    font-weight: 700;
     line-height: 1.25;
 }
 
@@ -269,7 +270,7 @@ body.search-open {
     display: block;
     color: var(--fgColor-default, #1f2328);
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.45;
     word-break: break-word;
 }
