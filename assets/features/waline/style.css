@@ -253,6 +253,19 @@ html[data-theme="dark"] .post-comments #waline .wl-btn.primary {
     white-space: nowrap;
 }
 
+/* 评论正文图片：限制展示尺寸，避免大图撑满评论区；点击可查看大图 */
+.post-comments #waline .wl-card .wl-content img:not([src*="/assets/vendor/waline-emojis/"]) {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 360px);
+    max-height: 240px;
+    margin: 0.5em 0;
+    border-radius: 8px;
+    cursor: zoom-in;
+    object-fit: contain;
+}
+
 /* 服务端把客户端表情 HTML 转成 Markdown 图片后不再带 wl-emoji 类，按自托管路径还原行内表情尺寸 */
 .post-comments #waline .wl-card .wl-content img[src*="/assets/vendor/waline-emojis/"] {
     display: inline-block;
@@ -261,6 +274,49 @@ html[data-theme="dark"] .post-comments #waline .wl-btn.primary {
     margin: -0.125em 0.25em;
     border-radius: 0;
     vertical-align: baseline;
+}
+
+/* 评论图片点击放大遮罩 */
+.waline-image-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 11000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(15, 23, 42, 0.82);
+    opacity: 0;
+    visibility: hidden;
+    cursor: zoom-out;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+.waline-image-lightbox.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.waline-image-lightbox__img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 92vw;
+    max-height: 92vh;
+    margin: 0;
+    border-radius: 8px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    cursor: default;
+}
+
+body.waline-lightbox-open {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .waline-image-lightbox {
+        transition: none;
+    }
 }
 
 .post-comments #waline .wl-card .wl-quote {

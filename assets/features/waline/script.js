@@ -249,6 +249,71 @@
         });
     }
 
+    // 评论正文图片点击放大（不含表情图片）；事件委托兼容动态渲染的评论和回复
+    function setupCommentImageLightbox() {
+        var root = document.getElementById('waline');
+        if (!root || root.dataset.walineLightbox === '1') return;
+        root.dataset.walineLightbox = '1';
+
+        var overlay = null;
+        var overlayImg = null;
+
+        function onKeydown(event) {
+            if (event.key === 'Escape') close();
+        }
+
+        function close() {
+            if (!overlay) return;
+            overlay.classList.remove('is-open');
+            document.body.classList.remove('waline-lightbox-open');
+            document.removeEventListener('keydown', onKeydown);
+        }
+
+        function open(src, alt) {
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'waline-image-lightbox';
+                overlay.setAttribute('role', 'dialog');
+                overlay.setAttribute('aria-modal', 'true');
+                overlay.setAttribute('aria-label', '查看大图');
+                overlay.tabIndex = -1;
+
+                overlayImg = document.createElement('img');
+                overlayImg.className = 'waline-image-lightbox__img';
+                overlayImg.alt = '';
+                overlay.appendChild(overlayImg);
+
+                overlay.addEventListener('click', function (event) {
+                    if (event.target === overlay) close();
+                });
+                document.body.appendChild(overlay);
+            }
+            overlayImg.src = src;
+            overlayImg.alt = alt || '';
+            overlay.classList.add('is-open');
+            document.body.classList.add('waline-lightbox-open');
+            document.addEventListener('keydown', onKeydown);
+            try {
+                overlay.focus({ preventScroll: true });
+            } catch (e) {
+                // 忽略旧浏览器 focus 参数不支持
+            }
+        }
+
+        root.addEventListener('click', function (event) {
+            var target = event.target;
+            if (!target || target.tagName !== 'IMG') return;
+            if (!target.closest || !target.closest('.wl-content')) return;
+
+            var src = target.getAttribute('src') || '';
+            if (!src || src.indexOf('/assets/vendor/waline-emojis/') !== -1) return;
+            if (target.closest('a')) return;
+
+            event.preventDefault();
+            open(target.currentSrc || target.src || src, target.alt);
+        });
+    }
+
     function createImageUploader(serverURL, turnstileKey) {
         return function (file) {
             return compressImage(file).then(function (blob) {
@@ -344,6 +409,7 @@
                 }
 
                 mod.init(options);
+                setupCommentImageLightbox();
 
                 // 提前加载 Turnstile 并打补丁，避免连续评论时旧 widget 未移除导致超时
                 if (turnstileKey) {
