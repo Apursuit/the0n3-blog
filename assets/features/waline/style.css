@@ -199,6 +199,16 @@ html[data-theme="dark"] .post-comments #waline .wl-btn.primary {
     overflow-wrap: anywhere;
 }
 
+/* 服务端把客户端表情 HTML 转成 Markdown 图片后不再带 wl-emoji 类，按自托管路径还原行内表情尺寸 */
+.post-comments #waline .wl-card .wl-content img[src*="/assets/vendor/waline-emojis/"] {
+    display: inline-block;
+    width: auto;
+    height: 1.25em;
+    margin: -0.125em 0.25em;
+    border-radius: 0;
+    vertical-align: baseline;
+}
+
 .post-comments #waline .wl-card .wl-quote {
     border-inline-start: 1px solid var(--line-divider);
 }
