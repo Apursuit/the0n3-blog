@@ -111,7 +111,7 @@
         if (!sitekey) return Promise.resolve('');
         return loadTurnstile().then(function (api) {
             if (!api || typeof api.render !== 'function') {
-                throw new Error('人机验证未加载，请刷新页面重试');
+                throw new Error('Cloudflare Turnstile 未加载，请刷新页面重试');
             }
             return new Promise(function (resolve, reject) {
                 // Turnstile 需要渲染到可见容器，并放在当前评论输入框面板内，避免悬浮在页面角落显得突兀
@@ -120,7 +120,7 @@
 
                 var label = document.createElement('div');
                 label.className = 'waline-upload-captcha__label';
-                label.textContent = '图片上传验证';
+                label.textContent = 'Cloudflare Turnstile 校验中…';
                 container.appendChild(label);
 
                 var mount = document.createElement('div');
@@ -131,7 +131,7 @@
                 var widgetId;
                 var settled = false;
                 var timer = setTimeout(function () {
-                    fail(new Error('人机验证超时，请重试'));
+                    fail(new Error('Cloudflare Turnstile 校验超时，请重试'));
                 }, 30000);
 
                 function cleanup() {
@@ -169,10 +169,10 @@
                             succeed(token);
                         },
                         'error-callback': function () {
-                            fail(new Error('人机验证失败，请重试'));
+                            fail(new Error('Cloudflare Turnstile 校验失败，请重试'));
                         },
                         'timeout-callback': function () {
-                            fail(new Error('人机验证超时，请重试'));
+                            fail(new Error('Cloudflare Turnstile 校验超时，请重试'));
                         }
                     });
                     if (settled && widgetId !== undefined) {
@@ -331,6 +331,10 @@
                         '/assets/vendor/waline-emojis/1.4.0/qq',
                         '/assets/vendor/waline-emojis/1.4.0/bilibili'
                     ],
+                    // 上传期间编辑框占位文案不写“上传中”，明确提示正在做 Turnstile 校验
+                    locale: {
+                        uploading: 'Cloudflare Turnstile 校验中'
+                    },
                     // 评论发图上传到 Worker /upload（KV 存储），返回图片 URL；不再写 base64 到 D1
                     imageUploader: createImageUploader(serverURL, turnstileKey)
                 };
