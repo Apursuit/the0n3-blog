@@ -16,7 +16,56 @@
     var VENDOR_BASE = '/assets/vendor/waline/' + VERSION + '/';
     var STYLE_HREF = VENDOR_BASE + 'waline.css';
     var SCRIPT_HREF = VENDOR_BASE + 'waline.js';
+    var TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
     var booted = false;
+
+    // Waline 3.18 每次提交都会对同一个容器重新调用 turnstile.render，但不移除旧组件，
+    // 导致第二次评论时 Turnstile 无法渲染并在 10 秒后超时。这里在每次 render 前移除旧 widget。
+    function patchTurnstileRender() {
+        var api = window.turnstile;
+        if (!api || typeof api.render !== 'function' || api.__walineResetPatch) return;
+
+        var originalRender = api.render;
+        var widgets = new WeakMap();
+
+        try {
+            api.render = function (container, options) {
+                if (container && typeof container === 'object' && widgets.has(container)) {
+                    try {
+                        api.remove(widgets.get(container));
+                    } catch (e) {
+                        // 旧 widget 已失效时忽略
+                    }
+                    widgets.delete(container);
+                }
+
+                var widgetId = originalRender.call(api, container, options);
+                if (container && typeof container === 'object') {
+                    widgets.set(container, widgetId);
+                }
+                return widgetId;
+            };
+            api.__walineResetPatch = true;
+        } catch (e) {
+            // 无法改写时保持原行为
+        }
+    }
+
+    function ensureTurnstilePatch() {
+        if (window.turnstile) {
+            patchTurnstileRender();
+            return;
+        }
+        if (document.querySelector('script[data-waline-turnstile]')) return;
+
+        var script = document.createElement('script');
+        script.src = TURNSTILE_SRC;
+        script.async = true;
+        script.defer = true;
+        script.setAttribute('data-waline-turnstile', '');
+        script.addEventListener('load', patchTurnstileRender);
+        document.head.appendChild(script);
+    }
 
     function ensureStylesheet() {
         if (document.querySelector('link[data-waline-style]')) return;
@@ -82,6 +131,11 @@
                 }
 
                 mod.init(options);
+
+                // 提前加载 Turnstile 并打补丁，避免连续评论时旧 widget 未移除导致超时
+                if (turnstileKey) {
+                    ensureTurnstilePatch();
+                }
             })
             .catch(function (error) {
                 booted = false;
