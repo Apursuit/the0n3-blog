@@ -199,6 +199,36 @@ html[data-theme="dark"] .post-comments #waline .wl-btn.primary {
     overflow-wrap: anywhere;
 }
 
+/* 管理员身份标识：只根据服务端渲染的 administrator-icon 触发，普通访客无法通过昵称/头像伪造 */
+.post-comments #waline .wl-cards .wl-user:has(.administrator-icon) .wl-user-avatar {
+    box-shadow: 0 0 0 2px var(--fgColor-accent);
+}
+
+.post-comments #waline .wl-cards .wl-user .administrator-icon {
+    width: 18px;
+    height: 18px;
+    inset-inline-start: calc(var(--avatar-size) - 13px);
+    top: calc(var(--avatar-size) - 13px);
+    padding: 0;
+    background: var(--bgColor-page);
+}
+
+.post-comments #waline .wl-card-item:has(.administrator-icon) .wl-head .wl-nick::after {
+    content: "博主";
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border: 1px solid color-mix(in srgb, var(--fgColor-accent) 35%, transparent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--fgColor-accent) 10%, transparent);
+    color: var(--fgColor-accent);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+    vertical-align: 1px;
+    white-space: nowrap;
+}
+
 /* 服务端把客户端表情 HTML 转成 Markdown 图片后不再带 wl-emoji 类，按自托管路径还原行内表情尺寸 */
 .post-comments #waline .wl-card .wl-content img[src*="/assets/vendor/waline-emojis/"] {
     display: inline-block;
