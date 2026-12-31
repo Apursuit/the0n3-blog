@@ -99,15 +99,25 @@
                 throw new Error('人机验证未加载，请刷新页面重试');
             }
             return new Promise(function (resolve, reject) {
+                // Turnstile 需要渲染到可见容器；之前用 display:none 会导致回调不触发、最终超时
                 var container = document.createElement('div');
-                container.style.display = 'none';
+                container.className = 'waline-upload-captcha';
+
+                var label = document.createElement('div');
+                label.className = 'waline-upload-captcha__label';
+                label.textContent = '图片上传验证';
+                container.appendChild(label);
+
+                var mount = document.createElement('div');
+                mount.className = 'waline-upload-captcha__widget';
+                container.appendChild(mount);
                 document.body.appendChild(container);
 
                 var widgetId;
                 var settled = false;
                 var timer = setTimeout(function () {
                     fail(new Error('人机验证超时，请重试'));
-                }, 15000);
+                }, 30000);
 
                 function cleanup() {
                     clearTimeout(timer);
@@ -136,9 +146,10 @@
                 }
 
                 try {
-                    widgetId = api.render(container, {
+                    widgetId = api.render(mount, {
                         sitekey: sitekey,
                         action: 'upload',
+                        size: 'compact',
                         callback: function (token) {
                             succeed(token);
                         },
