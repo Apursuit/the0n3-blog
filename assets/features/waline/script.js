@@ -60,8 +60,8 @@
 
         var script = document.createElement('script');
         script.src = TURNSTILE_SRC;
-        script.async = true;
-        script.defer = true;
+        // Turnstile 要求 api.js 不能带 async/defer，否则 turnstile.ready() 会报错
+        script.async = false;
         script.setAttribute('data-waline-turnstile', '');
         script.addEventListener('load', patchTurnstileRender);
         document.head.appendChild(script);
