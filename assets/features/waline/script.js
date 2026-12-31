@@ -17,7 +17,10 @@
     var STYLE_HREF = VENDOR_BASE + 'waline.css';
     var SCRIPT_HREF = VENDOR_BASE + 'waline.js';
     var TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    var MAX_IMAGE_EDGE = 1600;
+    var MAX_UPLOAD_BYTES = 1024 * 1024;
     var booted = false;
+    var turnstileLoadPromise = null;
 
     // Waline 3.18 每次提交都会对同一个容器重新调用 turnstile.render，但不移除旧组件，
     // 导致第二次评论时 Turnstile 无法渲染并在 10 秒后超时。这里在每次 render 前移除旧 widget。
@@ -51,20 +54,198 @@
         }
     }
 
-    function ensureTurnstilePatch() {
+    function loadTurnstile() {
         if (window.turnstile) {
             patchTurnstileRender();
-            return;
+            return Promise.resolve(window.turnstile);
         }
-        if (document.querySelector('script[data-waline-turnstile]')) return;
+        if (!turnstileLoadPromise) {
+            turnstileLoadPromise = new Promise(function (resolve) {
+                var settled = false;
+                function finish() {
+                    if (settled) return;
+                    settled = true;
+                    patchTurnstileRender();
+                    resolve(window.turnstile || null);
+                }
 
-        var script = document.createElement('script');
-        script.src = TURNSTILE_SRC;
-        // Turnstile 要求 api.js 不能带 async/defer，否则 turnstile.ready() 会报错
-        script.async = false;
-        script.setAttribute('data-waline-turnstile', '');
-        script.addEventListener('load', patchTurnstileRender);
-        document.head.appendChild(script);
+                var existing = document.querySelector('script[data-waline-turnstile]');
+                if (existing) {
+                    existing.addEventListener('load', finish);
+                    existing.addEventListener('error', finish);
+                    if (window.turnstile) finish();
+                    return;
+                }
+
+                var script = document.createElement('script');
+                script.src = TURNSTILE_SRC;
+                // Turnstile 要求 api.js 不能带 async/defer，否则 turnstile.ready() 会报错
+                script.async = false;
+                script.setAttribute('data-waline-turnstile', '');
+                script.addEventListener('load', finish);
+                script.addEventListener('error', finish);
+                document.head.appendChild(script);
+            });
+        }
+        return turnstileLoadPromise;
+    }
+
+    // 上传接口和评论提交是两个独立请求：Turnstile token 单次有效不能复用，
+    // 因此每次图片上传都会额外获取一个 action=upload 的 token 并在 Worker 侧校验。
+    function getUploadTurnstileToken(sitekey) {
+        if (!sitekey) return Promise.resolve('');
+        return loadTurnstile().then(function (api) {
+            if (!api || typeof api.render !== 'function') {
+                throw new Error('人机验证未加载，请刷新页面重试');
+            }
+            return new Promise(function (resolve, reject) {
+                var container = document.createElement('div');
+                container.style.display = 'none';
+                document.body.appendChild(container);
+
+                var widgetId;
+                var settled = false;
+                var timer = setTimeout(function () {
+                    fail(new Error('人机验证超时，请重试'));
+                }, 15000);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    if (widgetId !== undefined) {
+                        try {
+                            api.remove(widgetId);
+                        } catch (e) {
+                            // 忽略移除失败
+                        }
+                    }
+                    if (container.parentNode) container.parentNode.removeChild(container);
+                }
+
+                function succeed(token) {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    resolve(token);
+                }
+
+                function fail(error) {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    reject(error);
+                }
+
+                try {
+                    widgetId = api.render(container, {
+                        sitekey: sitekey,
+                        action: 'upload',
+                        callback: function (token) {
+                            succeed(token);
+                        },
+                        'error-callback': function () {
+                            fail(new Error('人机验证失败，请重试'));
+                        },
+                        'timeout-callback': function () {
+                            fail(new Error('人机验证超时，请重试'));
+                        }
+                    });
+                    if (settled && widgetId !== undefined) {
+                        try {
+                            api.remove(widgetId);
+                        } catch (e) {
+                            // 忽略移除失败
+                        }
+                    }
+                } catch (e) {
+                    fail(e instanceof Error ? e : new Error('人机验证渲染失败'));
+                }
+            });
+        });
+    }
+
+    function loadImageElement(file) {
+        return new Promise(function (resolve, reject) {
+            var objectUrl = URL.createObjectURL(file);
+            var image = new Image();
+            image.onload = function () {
+                URL.revokeObjectURL(objectUrl);
+                resolve(image);
+            };
+            image.onerror = function () {
+                URL.revokeObjectURL(objectUrl);
+                reject(new Error('图片读取失败，请换一张图片'));
+            };
+            image.src = objectUrl;
+        });
+    }
+
+    // 浏览器端压缩为 WebP：同时限制尺寸、去掉 EXIF，控制 KV 占用与单图体积
+    function compressImage(file) {
+        if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+            return Promise.reject(new Error('仅支持图片文件'));
+        }
+        if (file.size > 20 * 1024 * 1024) {
+            return Promise.reject(new Error('图片过大，请选择 20MB 以内的图片'));
+        }
+        if (file.type === 'image/gif') {
+            if (file.size > MAX_UPLOAD_BYTES) {
+                return Promise.reject(new Error('GIF 图片不能超过 1MB'));
+            }
+            return Promise.resolve(file);
+        }
+
+        return loadImageElement(file).then(function (image) {
+            var width = image.naturalWidth || image.width;
+            var height = image.naturalHeight || image.height;
+            if (!width || !height) throw new Error('图片读取失败，请换一张图片');
+
+            var scale = Math.min(1, MAX_IMAGE_EDGE / width, MAX_IMAGE_EDGE / height);
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(width * scale));
+            canvas.height = Math.max(1, Math.round(height * scale));
+            var context = canvas.getContext('2d');
+            if (!context) throw new Error('图片压缩失败');
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+            return new Promise(function (resolve, reject) {
+                canvas.toBlob(function (blob) {
+                    if (!blob) {
+                        reject(new Error('图片压缩失败'));
+                        return;
+                    }
+                    if (blob.size > MAX_UPLOAD_BYTES) {
+                        reject(new Error('图片压缩后仍超过 1MB，请换一张小一点的图片'));
+                        return;
+                    }
+                    resolve(blob);
+                }, 'image/webp', 0.82);
+            });
+        });
+    }
+
+    function createImageUploader(serverURL, turnstileKey) {
+        return function (file) {
+            return compressImage(file).then(function (blob) {
+                return getUploadTurnstileToken(turnstileKey).then(function (token) {
+                    var headers = { 'Content-Type': blob.type || 'application/octet-stream' };
+                    if (token) headers['X-Turnstile-Token'] = token;
+                    return fetch(serverURL + '/upload', {
+                        method: 'POST',
+                        headers: headers,
+                        body: blob
+                    }).then(function (response) {
+                        return response.json().catch(function () {
+                            return null;
+                        }).then(function (data) {
+                            if (!response.ok || !data || !data.url) {
+                                throw new Error((data && data.error) || '图片上传失败，请稍后重试');
+                            }
+                            return data.url;
+                        });
+                    });
+                });
+            });
+        };
     }
 
     function ensureStylesheet() {
@@ -123,7 +304,9 @@
                     emoji: [
                         '/assets/vendor/waline-emojis/1.4.0/qq',
                         '/assets/vendor/waline-emojis/1.4.0/bilibili'
-                    ]
+                    ],
+                    // 评论发图上传到 Worker /upload（KV 存储），返回图片 URL；不再写 base64 到 D1
+                    imageUploader: createImageUploader(serverURL, turnstileKey)
                 };
 
                 if (turnstileKey) {
@@ -134,7 +317,7 @@
 
                 // 提前加载 Turnstile 并打补丁，避免连续评论时旧 widget 未移除导致超时
                 if (turnstileKey) {
-                    ensureTurnstilePatch();
+                    loadTurnstile();
                 }
             })
             .catch(function (error) {
