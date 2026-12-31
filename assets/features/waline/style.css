@@ -199,12 +199,13 @@ html[data-theme="dark"] .post-comments #waline .wl-btn.primary {
     overflow-wrap: anywhere;
 }
 
-/* 管理员身份标识：只根据服务端渲染的 administrator-icon 触发，普通访客无法通过昵称/头像伪造 */
-.post-comments #waline .wl-cards .wl-user:has(.administrator-icon) .wl-user-avatar {
+/* 管理员身份标识：只根据服务端渲染的 administrator-icon 触发，普通访客无法通过昵称/头像伪造。
+   只用直接子元素匹配当前评论卡片，避免 :has() 命中包含管理员子回复的祖先卡片而误伤整个线程 */
+.post-comments #waline .wl-cards .wl-user:has(> .administrator-icon) > .wl-user-avatar {
     box-shadow: 0 0 0 2px var(--fgColor-accent);
 }
 
-.post-comments #waline .wl-cards .wl-user .administrator-icon {
+.post-comments #waline .wl-cards .wl-user > .administrator-icon {
     width: 18px;
     height: 18px;
     inset-inline-start: calc(var(--avatar-size) - 13px);
@@ -213,7 +214,7 @@ html[data-theme="dark"] .post-comments #waline .wl-btn.primary {
     background: var(--bgColor-page);
 }
 
-.post-comments #waline .wl-card-item:has(.administrator-icon) .wl-head .wl-nick::after {
+.post-comments #waline .wl-card-item:has(> .wl-user > .administrator-icon) > .wl-card > .wl-head .wl-nick::after {
     content: "博主";
     display: inline-block;
     margin-left: 6px;
