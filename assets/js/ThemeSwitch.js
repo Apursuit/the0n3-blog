@@ -2,8 +2,8 @@
  * 站点主题切换
  *
  * 只负责站点自身的主题状态，切换后通过 themechange 事件对外广播；
- * 评论区（giscus）的主题同步由 assets/features/giscus-theme/script.js 订阅该事件完成，
- * 两边不再互相依赖，脚本加载顺序也不影响结果。
+ * 评论区（Waline）通过 dark: 'html[data-theme="dark"]' 选择器自动跟随站点主题，
+ * 不再需要单独订阅该事件，脚本加载顺序也不影响结果。
  */
 (function () {
     'use strict';

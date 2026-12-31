@@ -2,7 +2,7 @@
 
 ## Completed
 
-- [x] 评论系统（Giscus）
+- [x] 评论系统（Waline，客户端自托管 + Cloudflare Worker/D1）
 - [x] 全文搜索（Fuse.js 客户端搜索，搜索索引自动生成）
 - [x] SEO 优化（Open Graph / Twitter Card / 动态 canonical / meta description）
 - [x] 架构重构（Generator 拆分为 PostProcessor / SearchIndexer / PageGenerator / AssetManager）

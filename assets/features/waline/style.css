@@ -1,0 +1,204 @@
+/* Waline 评论区样式适配（参考 https://waline.js.org/guide/features/style.html）
+   作用域限定在文章评论区 .post-comments #waline，避免影响正文其他标签；
+   颜色与字体全部复用站点令牌，深浅主题随 html[data-theme] 自动切换；
+   字重保持全站 400 / 700 两档约定，不使用 500/600/650。 */
+
+.post-comments #waline {
+    /* 覆盖 Waline 默认 CSS 变量：面板改走站内卡片表面与描边，而不是默认纯白/虚线 */
+    --waline-font-size: 15px;
+    --waline-theme-color: var(--fgColor-accent);
+    --waline-active-color: var(--fgColor-accent);
+    --waline-color: var(--fgColor-default);
+    --waline-light-grey: var(--fgColor-muted);
+    --waline-dark-grey: var(--fgColor-muted);
+    --waline-bg-color: var(--surface-card);
+    --waline-bg-color-light: var(--bgColor-muted);
+    --waline-bg-color-hover: var(--surface-card-hover);
+    --waline-border-color: var(--line-card);
+    --waline-border: 1px solid var(--line-card);
+    --waline-disable-bg-color: var(--bgColor-muted);
+    --waline-disable-color: var(--fgColor-muted);
+    --waline-bq-color: var(--borderColor-default);
+    --waline-badge-color: var(--fgColor-accent);
+    --waline-badge-font-size: 0.75em;
+    --waline-info-bg-color: var(--bgColor-muted);
+    --waline-info-color: var(--fgColor-muted);
+    --waline-info-font-size: 0.75em;
+    --waline-avatar-size: 2.5rem;
+    --waline-box-shadow: var(--shadow-card);
+    --waline-warning-color: var(--fgColor-attention);
+    --waline-warning-bg-color: color-mix(in srgb, var(--fgColor-attention) 10%, transparent);
+
+    color: var(--fgColor-default);
+    font-family: var(--font-family-ui);
+}
+
+/* 正文排版（.markdown-body）的通用标签样式会串入评论区，这里集中还原为评论区自己的节奏 */
+.post-comments #waline p {
+    margin: 0 0 0.55em;
+}
+
+.post-comments #waline p:last-child {
+    margin-bottom: 0;
+}
+
+.post-comments #waline img {
+    cursor: default;
+    filter: none;
+    transition: none;
+}
+
+.post-comments #waline blockquote {
+    margin: 0.6em 0;
+    padding: 0.15em 0 0.15em 0.9em;
+    border-inline-start: 3px solid var(--line-card-strong);
+    color: var(--fgColor-muted);
+    font-size: 0.95em;
+}
+
+/* 对齐正文左右边界：Waline 默认给面板、评论区、排序栏加了横向 margin/padding，
+   在桌面端会形成 7~22px 的内缩，看起来比正文窄；这里只去掉外层横向缩进，内部留白保持原样 */
+.post-comments #waline .wl-panel {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0.5em 0;
+    border-radius: 10px;
+}
+
+.post-comments #waline .wl-meta-head {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.post-comments #waline .wl-cards > .wl-card-item {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.post-comments #waline .wl-cards > .wl-card-item > .wl-card {
+    margin-inline-start: 0;
+}
+
+.post-comments #waline .wl-header {
+    border-bottom: 1px solid var(--line-divider);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.post-comments #waline .wl-header label {
+    padding: 10px 8px;
+    color: var(--fgColor-muted);
+    font-size: 13px;
+}
+
+.post-comments #waline .wl-header input {
+    padding: 10px 8px;
+    color: var(--fgColor-default);
+    font-size: 14px;
+}
+
+.post-comments #waline .wl-header input::placeholder,
+.post-comments #waline .wl-editor::placeholder {
+    color: var(--fgColor-muted);
+}
+
+.post-comments #waline .wl-editor {
+    min-height: 7.5em;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--fgColor-default);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* 按钮与底栏：字号放大到可读区间，去掉默认偏小的 .75em 观感 */
+.post-comments #waline .wl-footer {
+    margin: 0.5em 0.75em;
+}
+
+.post-comments #waline .wl-action {
+    color: var(--fgColor-muted);
+}
+
+.post-comments #waline .wl-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.post-comments #waline .wl-info .wl-text-number {
+    font-size: 12px;
+}
+
+.post-comments #waline .wl-power {
+    color: var(--fgColor-muted);
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+/* 深色主题下主题色是浅蓝，主按钮改用深色文字保证对比度（浅色主题保持白字） */
+html[data-theme="dark"] .post-comments #waline .wl-btn.primary {
+    color: var(--bgColor-default);
+}
+
+/* 评论列表：弱化分隔，编号/时间/元信息与站点 meta 字号对齐 */
+.post-comments #waline .wl-meta-head {
+    padding-top: 0.6em;
+    padding-bottom: 0.3em;
+}
+
+.post-comments #waline .wl-count {
+    color: var(--fgColor-default);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.post-comments #waline .wl-sort li {
+    font-size: 12px;
+}
+
+.post-comments #waline .wl-empty {
+    padding: 1.25em 0.5em;
+    color: var(--fgColor-muted);
+    font-size: 14px;
+}
+
+.post-comments #waline .wl-card {
+    padding-bottom: 0.85em;
+    border-bottom: 1px solid var(--line-divider);
+}
+
+.post-comments #waline .wl-card-item:last-child > .wl-card {
+    padding-bottom: 0.25em;
+    border-bottom: none;
+}
+
+.post-comments #waline .wl-card .wl-nick,
+.post-comments #waline .wl-card span.wl-nick {
+    color: var(--fgColor-default);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.post-comments #waline .wl-card .wl-time {
+    font-size: 12px;
+}
+
+.post-comments #waline .wl-card .wl-meta > span {
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+.post-comments #waline .wl-card .wl-content {
+    margin-bottom: 0.6em;
+    color: var(--fgColor-default);
+    font-size: 15px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.post-comments #waline .wl-card .wl-quote {
+    border-inline-start: 1px solid var(--line-divider);
+}

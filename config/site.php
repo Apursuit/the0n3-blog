@@ -16,26 +16,17 @@ return [
         ['label' => '标签', 'url' => '/tags/', 'order' => 40],
         ['label' => '开往', 'url' => 'https://www.travellings.cn/go.html', 'order' => 70],
     ],
-    # Giscus 评论系统（默认关闭，需填写自己的配置）
-    'giscus' => [
+    # Waline 评论系统（客户端自托管在 assets/vendor/waline/）
+    # 评论审核、反垃圾和频率限制由服务端环境变量控制：
+    # 更多配置在 assets/features/waline/script
+    'waline' => [
         'enabled' => true,
-        'repo' => 'Apursuit/the0n3-blog',
-        'repo_id' => 'R_kgDORvPPbA',
-        'category' => 'Announcements',
-        'category_id' => 'DIC_kwDORvPPbM4C5KAt',
-        'mapping' => 'pathname',
-        'strict' => '0',
-        'reactions_enabled' => '1',
-        'emit_metadata' => '0',
-        # 评论框放在评论上方
-        'input_position' => 'top',
-        # 懒加载
-        'loading' => 'lazy', 
-        # 'auto' = 评论区主题跟随站点主题（推荐）；也可直接填 giscus 主题名固定，如 light / dark
-        'theme' => 'auto',
-        # theme=auto 时，站点浅色 / 深色分别对应的 giscus 主题
-        'theme_light' => 'light',
-        'theme_dark' => 'dark',
+        # Worker 根地址
+        'server_url' => 'https://waline.the0n3.top',
         'lang' => 'zh-CN',
+        # 匿名评论：'enable' 显示可选登录入口但仍允许匿名；'disable' 完全隐藏登录；不要设为 'force'
+        'login' => 'enable',
+        # 可选：Cloudflare Turnstile 前端 Site Key，需与服务端 TURNSTILE_KEY 一致；留空则不启用前端人机验证
+        'turnstile_key' => '0x4AAAAAAHKsRP0PukMC7yO0',
     ],
 ];

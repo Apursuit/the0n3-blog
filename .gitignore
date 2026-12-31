@@ -1,8 +1,8 @@
 logs/
 dist/
 
-# 依赖
-vendor/
+# 依赖（仅忽略根目录 composer vendor，放行 assets/vendor 等自托管前端资源）
+/vendor/
 
 # 配置文件
 .env

@@ -55,8 +55,21 @@
             }
         })();
     </script>
-    <!-- 评论系统预连接：giscus 由前端按访客主题动态注入，提前建连可抵消注入延迟 -->
-    <link rel="preconnect" href="https://giscus.app" crossorigin>
+    <?php
+    # 评论系统预连接：客户端 JS/CSS 已自托管，只需提前连接 Waline API 服务端域名
+    $walineOrigin = '';
+    $walineServerUrl = $site['waline']['server_url'] ?? '';
+    if (!empty($site['waline']['enabled']) && is_string($walineServerUrl) && $walineServerUrl !== '') {
+        $walineParts = parse_url($walineServerUrl);
+        if (!empty($walineParts['scheme']) && !empty($walineParts['host'])) {
+            $walineOrigin = $walineParts['scheme'] . '://' . $walineParts['host']
+                . (!empty($walineParts['port']) ? ':' . $walineParts['port'] : '');
+        }
+    }
+    ?>
+    <?php if ($walineOrigin !== ''): ?>
+    <link rel="preconnect" href="<?= htmlspecialchars($walineOrigin) ?>" crossorigin>
+    <?php endif; ?>
     <!-- 使用 GitHub Markdown 样式 -->
     <link rel="stylesheet" href="/assets/css/github-markdown.css">
     <link rel="stylesheet" href="/assets/css/site.css">

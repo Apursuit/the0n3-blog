@@ -633,7 +633,7 @@ main.markdown-body,
 }
 
 /* 评论区：独立区块，间距自己声明，上方卡片有无都一致；
-   用 margin-top 而非 padding-top，避免影响 giscus iframe 内部布局 */
+   用 margin-top 而非 padding-top，避免影响 Waline 评论区内部布局 */
 .post-comments {
     margin-top: 2.5rem;
 }
