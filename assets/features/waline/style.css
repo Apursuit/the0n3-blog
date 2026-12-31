@@ -199,33 +199,27 @@ html[data-theme="dark"] .post-comments #waline .wl-btn.primary {
     overflow-wrap: anywhere;
 }
 
-/* 图片上传时的 Turnstile 可见容器（挂载到 body，不在 .post-comments 内） */
+/* 图片上传时的 Turnstile 容器：内嵌在当前评论输入面板底部，不悬浮遮挡页面 */
 .waline-upload-captcha {
-    position: fixed;
-    left: 50%;
-    bottom: 16px;
-    z-index: 10000;
+    margin: 0 0.75em 0.75em;
     padding: 8px 10px;
-    border: 1px solid var(--borderColor-default);
-    border-radius: 10px;
-    background: var(--bgColor-default);
+    border: 1px solid var(--line-divider);
+    border-radius: 8px;
+    background: var(--bgColor-muted);
     color: var(--fgColor-default);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
-    transform: translateX(-50%);
     font-family: var(--font-family-ui);
 }
 
 .waline-upload-captcha__label {
-    margin-bottom: 4px;
+    margin-bottom: 6px;
     color: var(--fgColor-muted);
     font-size: 12px;
     line-height: 1.4;
-    text-align: center;
 }
 
 .waline-upload-captcha__widget {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
 }
 
 /* 管理员身份标识：只根据服务端渲染的 administrator-icon 触发，普通访客无法通过昵称/头像伪造。

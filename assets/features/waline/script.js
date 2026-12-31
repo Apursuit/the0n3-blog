@@ -90,16 +90,31 @@
         return turnstileLoadPromise;
     }
 
+    function findUploadCaptchaTarget(file) {
+        var editors = document.querySelectorAll('#waline textarea.wl-editor');
+        if (file && file.name) {
+            for (var i = 0; i < editors.length; i += 1) {
+                if ((editors[i].value || '').indexOf(file.name) !== -1) {
+                    var panel = editors[i].closest ? editors[i].closest('.wl-panel') : null;
+                    if (panel) return panel;
+                }
+            }
+        }
+        var firstPanel = document.querySelector('#waline .wl-comment .wl-panel');
+        if (firstPanel) return firstPanel;
+        return document.getElementById('waline') || document.body;
+    }
+
     // 上传接口和评论提交是两个独立请求：Turnstile token 单次有效不能复用，
     // 因此每次图片上传都会额外获取一个 action=upload 的 token 并在 Worker 侧校验。
-    function getUploadTurnstileToken(sitekey) {
+    function getUploadTurnstileToken(sitekey, file) {
         if (!sitekey) return Promise.resolve('');
         return loadTurnstile().then(function (api) {
             if (!api || typeof api.render !== 'function') {
                 throw new Error('人机验证未加载，请刷新页面重试');
             }
             return new Promise(function (resolve, reject) {
-                // Turnstile 需要渲染到可见容器；之前用 display:none 会导致回调不触发、最终超时
+                // Turnstile 需要渲染到可见容器，并放在当前评论输入框面板内，避免悬浮在页面角落显得突兀
                 var container = document.createElement('div');
                 container.className = 'waline-upload-captcha';
 
@@ -111,7 +126,7 @@
                 var mount = document.createElement('div');
                 mount.className = 'waline-upload-captcha__widget';
                 container.appendChild(mount);
-                document.body.appendChild(container);
+                findUploadCaptchaTarget(file).appendChild(container);
 
                 var widgetId;
                 var settled = false;
@@ -237,7 +252,7 @@
     function createImageUploader(serverURL, turnstileKey) {
         return function (file) {
             return compressImage(file).then(function (blob) {
-                return getUploadTurnstileToken(turnstileKey).then(function (token) {
+                return getUploadTurnstileToken(turnstileKey, file).then(function (token) {
                     var headers = { 'Content-Type': blob.type || 'application/octet-stream' };
                     if (token) headers['X-Turnstile-Token'] = token;
                     return fetch(serverURL + '/upload', {
