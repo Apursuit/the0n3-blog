@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="默认像素头像">
+  <circle cx="32" cy="32" r="32" fill="#e8eef7"/>
+  <!-- 8×8 像素抽象球体：深蓝描边、浅蓝填充、中心留白 -->
+  <g shape-rendering="crispEdges">
+    <!-- 深蓝像素 -->
+    <g fill="#0969da">
+      <rect x="26" y="8" width="6" height="6"/>
+      <rect x="32" y="8" width="6" height="6"/>
+      <rect x="20" y="14" width="6" height="6"/>
+      <rect x="26" y="14" width="6" height="6"/>
+      <rect x="32" y="14" width="6" height="6"/>
+      <rect x="38" y="14" width="6" height="6"/>
+      <rect x="14" y="20" width="6" height="6"/>
+      <rect x="44" y="20" width="6" height="6"/>
+      <rect x="8" y="26" width="6" height="6"/>
+      <rect x="50" y="26" width="6" height="6"/>
+      <rect x="8" y="32" width="6" height="6"/>
+      <rect x="50" y="32" width="6" height="6"/>
+      <rect x="14" y="38" width="6" height="6"/>
+      <rect x="44" y="38" width="6" height="6"/>
+      <rect x="20" y="44" width="6" height="6"/>
+      <rect x="26" y="44" width="6" height="6"/>
+      <rect x="32" y="44" width="6" height="6"/>
+      <rect x="38" y="44" width="6" height="6"/>
+      <rect x="26" y="50" width="6" height="6"/>
+      <rect x="32" y="50" width="6" height="6"/>
+    </g>
+    <!-- 浅蓝过渡像素 -->
+    <g fill="#7aa7e8">
+      <rect x="20" y="20" width="6" height="6"/>
+      <rect x="26" y="20" width="6" height="6"/>
+      <rect x="32" y="20" width="6" height="6"/>
+      <rect x="38" y="20" width="6" height="6"/>
+      <rect x="14" y="26" width="6" height="6"/>
+      <rect x="44" y="26" width="6" height="6"/>
+      <rect x="14" y="32" width="6" height="6"/>
+      <rect x="44" y="32" width="6" height="6"/>
+      <rect x="20" y="38" width="6" height="6"/>
+      <rect x="26" y="38" width="6" height="6"/>
+      <rect x="32" y="38" width="6" height="6"/>
+      <rect x="38" y="38" width="6" height="6"/>
+    </g>
+    <!-- 中心高光像素 -->
+    <g fill="#c9dcf5">
+      <rect x="20" y="26" width="6" height="6"/>
+      <rect x="26" y="26" width="6" height="6"/>
+      <rect x="32" y="26" width="6" height="6"/>
+      <rect x="38" y="26" width="6" height="6"/>
+      <rect x="20" y="32" width="6" height="6"/>
+      <rect x="26" y="32" width="6" height="6"/>
+      <rect x="32" y="32" width="6" height="6"/>
+      <rect x="38" y="32" width="6" height="6"/>
+    </g>
+  </g>
+</svg>
